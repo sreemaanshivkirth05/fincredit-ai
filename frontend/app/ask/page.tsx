@@ -159,7 +159,7 @@ function AskPageContent() {
     } catch (error) {
       console.error(error);
       setApiError(
-        "Could not generate an AI answer. Make sure the backend is running. If Ollama is unavailable, the backend should still return a deterministic fallback answer."
+        "FinCredit could not complete this question. The model service may be unavailable or out of free quota. Your question was not saved as an answer; try again later."
       );
     } finally {
       setLoading(false);
@@ -213,8 +213,8 @@ function AskPageContent() {
               Ask questions about your simulated portfolio, watchlist, market
               data, SEC fundamentals, stock news, risk drivers, and beginner
               investing decisions. The assistant uses a LangGraph workflow with
-              structured evidence and a local Ollama/LangChain answer when
-              available.
+              structured evidence and an Ollama or Hugging Face answer when
+              the selected provider is available.
             </p>
 
             {prefilledQuestion && (
@@ -285,8 +285,8 @@ function AskPageContent() {
               />
 
               <p className="text-xs leading-5 text-slate-600">
-                Answers are evidence-backed and may use fallback if local
-                Ollama is slow.
+                Answers use available evidence. Model availability and free
+                cloud quota can affect generation.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -333,9 +333,8 @@ function AskPageContent() {
                         {LOADING_STAGES[loadingStageIndex]}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-slate-600">
-                        FinCredit is gathering evidence first. If the local LLM
-                        is slow, a deterministic fallback will return after the
-                        timeout.
+                        FinCredit is gathering evidence first. Cloud generation
+                        may take several minutes when the free GPU is busy.
                       </p>
                     </div>
                   </div>

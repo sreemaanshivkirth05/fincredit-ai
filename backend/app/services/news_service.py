@@ -1,7 +1,10 @@
 from datetime import datetime, timezone
+import logging
 from typing import Any, Optional
 
 import yfinance as yf
+
+logger = logging.getLogger(__name__)
 
 
 KEYWORD_MAP = {
@@ -192,8 +195,20 @@ def get_stock_news_data(ticker: str, limit: int = 8):
     cleaned_ticker = normalize_ticker(ticker)
     safe_limit = max(1, min(limit, 20))
 
-    stock = yf.Ticker(cleaned_ticker)
-    raw_news = stock.news or []
+    try:
+        stock = yf.Ticker(cleaned_ticker)
+        raw_news = stock.news or []
+    except Exception as error:
+        # An upstream news outage must not make stock research return HTTP 500.
+        logger.warning("News feed unavailable for %s (%s)", cleaned_ticker, type(error).__name__)
+        return {
+            "ticker": cleaned_ticker,
+            "count": 0,
+            "news": [],
+            "source": "yfinance",
+            "available": False,
+            "message": "Recent news is temporarily unavailable from Yahoo Finance. Other research data remains available.",
+        }
     keywords = get_company_keywords(stock, cleaned_ticker)
 
     normalized_news = []
@@ -236,5 +251,6 @@ def get_stock_news_data(ticker: str, limit: int = 8):
         "count": len(selected_news),
         "news": selected_news,
         "source": "yfinance",
+        "available": True,
         "message": message,
     }
