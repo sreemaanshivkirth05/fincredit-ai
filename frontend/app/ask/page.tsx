@@ -159,7 +159,7 @@ function AskPageContent() {
     } catch (error) {
       console.error(error);
       setApiError(
-        "FinCredit could not complete this question. The model service may be unavailable or out of free quota. Your question was not saved as an answer; try again later."
+        "The research request was interrupted. Cloud answers can take a few minutes; check your recent research before trying again to avoid a duplicate run."
       );
     } finally {
       setLoading(false);
