@@ -101,9 +101,9 @@ export default function DashboardPage() {
       <div className="fc-overview">
         <header className="fc-page-heading">
           <div>
-            <p className="fc-kicker">YOUR RESEARCH DESK</p>
-            <h1>A clearer view{name ? `, ${name}` : ""}.</h1>
-            <p>Pick up a thesis. Explore a company. See the bigger picture.</p>
+            <p className="fc-kicker">YOUR RESEARCH DESK / OVERVIEW</p>
+            <h1>Good to see you{name ? `, ${name}` : ""}<span className="fc-heading-period">.</span></h1>
+            <p>Your next informed decision starts with a better question.</p>
           </div>
           <button
             className="fc-outline-button"
@@ -121,11 +121,11 @@ export default function DashboardPage() {
         )}
         <div className="fc-overview-top">
           <section className="fc-feature-panel">
-            <p className="fc-kicker">THE INVESTMENT COMMITTEE</p>
+            <div className="fc-feature-topline"><p className="fc-kicker">THE INVESTMENT COMMITTEE</p><span>FEATURED WORKFLOW ↗</span></div>
             <h2>
-              Good research invites
+              Every thesis needs
               <br />
-              <em>a counterargument.</em>
+              <em>a second opinion.</em>
             </h2>
             <p>
               Bring a question to the table. Compare perspectives, inspect the
@@ -135,9 +135,9 @@ export default function DashboardPage() {
               Start a committee review <ArrowUpRight size={16} />
             </Link>
             <div className="fc-feature-rule">
-              <span>01 &nbsp; Evidence</span>
-              <span>02 &nbsp; Debate</span>
-              <span>03 &nbsp; Review</span>
+              <span>01 &nbsp; Gather evidence</span>
+              <span>02 &nbsp; Challenge assumptions</span>
+              <span>03 &nbsp; Decide yourself</span>
             </div>
           </section>
           <section className="fc-panel fc-at-glance">
