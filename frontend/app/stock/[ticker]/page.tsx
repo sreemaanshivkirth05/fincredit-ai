@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 
 import {
@@ -87,6 +88,19 @@ type MetricCardProps = {
   helper?: string;
 };
 
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as UnknownRecord)
+    : null;
+}
+
+function toDate(value: unknown) {
+  if (value instanceof Date) return value;
+  return new Date(typeof value === "number" ? value : String(value));
+}
+
 const TIME_RANGES: TimeRange[] = [
   "1D",
   "5D",
@@ -99,11 +113,12 @@ const TIME_RANGES: TimeRange[] = [
   "Max",
 ];
 
-function readValue(source: any, keys: string[]) {
-  if (!source) return null;
+function readValue(source: unknown, keys: string[]) {
+  const record = asRecord(source);
+  if (!record) return null;
 
   for (const key of keys) {
-    const value = source[key];
+    const value = record[key];
 
     if (value !== undefined && value !== null && value !== "") {
       return value;
@@ -113,7 +128,7 @@ function readValue(source: any, keys: string[]) {
   return null;
 }
 
-function toNumber(value: any): number | null {
+function toNumber(value: unknown): number | null {
   if (value === undefined || value === null || value === "") return null;
 
   if (typeof value === "number") {
@@ -126,16 +141,17 @@ function toNumber(value: any): number | null {
     return Number.isFinite(parsed) ? parsed : null;
   }
 
-  if (typeof value === "object") {
-    if (typeof value.raw === "number") return value.raw;
-    if (typeof value.value === "number") return value.value;
-    if (typeof value.fmt === "string") return toNumber(value.fmt);
+  const record = asRecord(value);
+  if (record) {
+    if (typeof record.raw === "number") return record.raw;
+    if (typeof record.value === "number") return record.value;
+    if (typeof record.fmt === "string") return toNumber(record.fmt);
   }
 
   return null;
 }
 
-function formatCurrency(value: any, currency = "USD") {
+function formatCurrency(value: unknown, currency = "USD") {
   const number = toNumber(value);
 
   if (number === null) return "—";
@@ -148,7 +164,7 @@ function formatCurrency(value: any, currency = "USD") {
   }).format(number);
 }
 
-function formatNumber(value: any) {
+function formatNumber(value: unknown) {
   const number = toNumber(value);
 
   if (number === null) return "—";
@@ -156,7 +172,7 @@ function formatNumber(value: any) {
   return new Intl.NumberFormat("en-US").format(number);
 }
 
-function formatCompactNumber(value: any) {
+function formatCompactNumber(value: unknown) {
   const number = toNumber(value);
 
   if (number === null) return "—";
@@ -167,7 +183,7 @@ function formatCompactNumber(value: any) {
   }).format(number);
 }
 
-function formatPercent(value: any) {
+function formatPercent(value: unknown) {
   const number = toNumber(value);
 
   if (number === null) return "—";
@@ -175,7 +191,7 @@ function formatPercent(value: any) {
   return `${number > 0 ? "+" : ""}${number.toFixed(2)}%`;
 }
 
-function formatRatioPercent(value: any) {
+function formatRatioPercent(value: unknown) {
   const number = toNumber(value);
 
   if (number === null) return "—";
@@ -183,10 +199,10 @@ function formatRatioPercent(value: any) {
   return `${(number * 100).toFixed(2)}%`;
 }
 
-function formatDate(value: any) {
+function formatDate(value: unknown) {
   if (!value) return "—";
 
-  const date = new Date(value);
+  const date = toDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return String(value);
@@ -199,10 +215,10 @@ function formatDate(value: any) {
   });
 }
 
-function formatDateTime(value: any) {
+function formatDateTime(value: unknown) {
   if (!value) return "—";
 
-  const date = new Date(value);
+  const date = toDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return String(value);
@@ -217,8 +233,8 @@ function formatDateTime(value: any) {
   });
 }
 
-function formatChartXAxisTick(value: any, range: TimeRange) {
-  const date = new Date(value);
+function formatChartXAxisTick(value: unknown, range: TimeRange) {
+  const date = toDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return String(value);
@@ -266,8 +282,8 @@ function formatChartXAxisTick(value: any, range: TimeRange) {
   return String(date.getFullYear());
 }
 
-function formatChartTooltipLabel(value: any, range: TimeRange) {
-  const date = new Date(value);
+function formatChartTooltipLabel(value: unknown, range: TimeRange) {
+  const date = toDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return String(value);
@@ -327,35 +343,23 @@ function buildXAxisTicks(data: ChartPoint[], range: TimeRange) {
   return ticks;
 }
 
-function normalizeArray(value: any): any[] {
+function normalizeArray(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
+  const record = asRecord(value);
+  if (!record) return [];
 
-  if (Array.isArray(value?.points)) return value.points;
-  if (Array.isArray(value?.snapshots)) return value.snapshots;
-  if (Array.isArray(value?.data)) return value.data;
-  if (Array.isArray(value?.history)) return value.history;
-  if (Array.isArray(value?.prices)) return value.prices;
-  if (Array.isArray(value?.chart)) return value.chart;
-  if (Array.isArray(value?.chartData)) return value.chartData;
-  if (Array.isArray(value?.chart_data)) return value.chart_data;
-  if (Array.isArray(value?.results)) return value.results;
-  if (Array.isArray(value?.items)) return value.items;
-  if (Array.isArray(value?.rows)) return value.rows;
-  if (Array.isArray(value?.records)) return value.records;
-  if (Array.isArray(value?.fundamentals)) return value.fundamentals;
-
-  if (Array.isArray(value?.fundamentals_history)) {
-    return value.fundamentals_history;
-  }
-
-  if (Array.isArray(value?.fundamentalsHistory)) {
-    return value.fundamentalsHistory;
+  for (const key of [
+    "points", "snapshots", "data", "history", "prices", "chart",
+    "chartData", "chart_data", "results", "items", "rows", "records",
+    "fundamentals", "fundamentals_history", "fundamentalsHistory",
+  ]) {
+    if (Array.isArray(record[key])) return record[key];
   }
 
   return [];
 }
 
-function normalizeMarketHistory(value: any): ChartPoint[] {
+function normalizeMarketHistory(value: unknown): ChartPoint[] {
   return normalizeArray(value)
     .map((item) => {
       const date =
@@ -398,15 +402,15 @@ function normalizeMarketHistory(value: any): ChartPoint[] {
     });
 }
 
-function getLatestSecFact(companyFacts: any, conceptNames: string[]) {
-  const facts = companyFacts?.facts;
-  const usGaap = facts?.["us-gaap"] ?? facts?.us_gaap ?? facts?.usGaap;
+function getLatestSecFact(companyFacts: unknown, conceptNames: string[]) {
+  const facts = asRecord(readValue(companyFacts, ["facts"]));
+  const usGaap = asRecord(facts?.["us-gaap"] ?? facts?.us_gaap ?? facts?.usGaap);
 
   if (!usGaap) return null;
 
   for (const conceptName of conceptNames) {
-    const concept = usGaap[conceptName];
-    const units = concept?.units;
+    const concept = asRecord(usGaap[conceptName]);
+    const units = asRecord(concept?.units);
 
     if (!units) continue;
 
@@ -419,8 +423,8 @@ function getLatestSecFact(companyFacts: any, conceptNames: string[]) {
     if (!Array.isArray(unitValues) || unitValues.length === 0) continue;
 
     const sorted = [...unitValues].sort((a, b) => {
-      const aDate = new Date(a.filed ?? a.end ?? a.frame ?? 0).getTime();
-      const bDate = new Date(b.filed ?? b.end ?? b.frame ?? 0).getTime();
+      const aDate = toDate(readValue(a, ["filed", "end", "frame"]) ?? 0).getTime();
+      const bDate = toDate(readValue(b, ["filed", "end", "frame"]) ?? 0).getTime();
 
       return bDate - aDate;
     });
@@ -428,17 +432,17 @@ function getLatestSecFact(companyFacts: any, conceptNames: string[]) {
     const latest = sorted[0];
 
     return {
-      value: latest?.val,
-      fiscalYear: latest?.fy,
-      form: latest?.form,
-      filed: latest?.filed,
+      value: readValue(latest, ["val"]),
+      fiscalYear: readValue(latest, ["fy"]),
+      form: readValue(latest, ["form"]),
+      filed: readValue(latest, ["filed"]),
     };
   }
 
   return null;
 }
 
-function getLatestFundamentalsRow(fundamentalsHistory: any) {
+function getLatestFundamentalsRow(fundamentalsHistory: unknown) {
   if (
     fundamentalsHistory &&
     typeof fundamentalsHistory === "object" &&
@@ -453,7 +457,7 @@ function getLatestFundamentalsRow(fundamentalsHistory: any) {
   if (rows.length === 0) return null;
 
   return [...rows].sort((a, b) => {
-    const aDate = new Date(
+    const aDate = toDate(
       readValue(a, [
         "fetchedAt",
         "fetched_at",
@@ -463,7 +467,7 @@ function getLatestFundamentalsRow(fundamentalsHistory: any) {
       ]) ?? 0
     ).getTime();
 
-    const bDate = new Date(
+    const bDate = toDate(
       readValue(b, [
         "fetchedAt",
         "fetched_at",
@@ -477,12 +481,14 @@ function getLatestFundamentalsRow(fundamentalsHistory: any) {
   })[0];
 }
 
-function normalizeNews(value: any): NewsItem[] {
-  if (Array.isArray(value)) return value;
-  if (Array.isArray(value?.news)) return value.news;
-  if (Array.isArray(value?.items)) return value.items;
-  if (Array.isArray(value?.results)) return value.results;
-  return [];
+function normalizeNews(value: unknown): NewsItem[] {
+  const items = Array.isArray(value)
+    ? value
+    : normalizeArray({ items: readValue(value, ["news", "items", "results"]) });
+  return items.filter((item): item is NewsItem => {
+    const title = readValue(item, ["title"]);
+    return typeof title === "string";
+  });
 }
 
 function getErrorMessage(error: unknown) {
@@ -653,11 +659,11 @@ export default function StockDetailPage() {
   const params = useParams<{ ticker: string }>();
   const ticker = String(params?.ticker ?? "").toUpperCase();
 
-  const [marketData, setMarketData] = useState<any>(null);
-  const [marketHistory, setMarketHistory] = useState<any>(null);
-  const [companyFacts, setCompanyFacts] = useState<any>(null);
-  const [fundamentalsHistory, setFundamentalsHistory] = useState<any>(null);
-  const [newsData, setNewsData] = useState<any>(null);
+  const [marketData, setMarketData] = useState<unknown>(null);
+  const [marketHistory, setMarketHistory] = useState<unknown>(null);
+  const [companyFacts, setCompanyFacts] = useState<unknown>(null);
+  const [fundamentalsHistory, setFundamentalsHistory] = useState<unknown>(null);
+  const [newsData, setNewsData] = useState<unknown>(null);
   const [stockIntelligence, setStockIntelligence] =
     useState<StockIntelligenceResponse | null>(null);
 
@@ -675,7 +681,7 @@ export default function StockDetailPage() {
   const [isWatchlistLoading, setIsWatchlistLoading] = useState(false);
 
   const [isInPortfolio, setIsInPortfolio] = useState(false);
-  const [portfolioHolding, setPortfolioHolding] = useState<any>(null);
+  const [portfolioHolding, setPortfolioHolding] = useState<{ shares: number } | null>(null);
   const [showPortfolioForm, setShowPortfolioForm] = useState(false);
   const [portfolioShares, setPortfolioShares] = useState("1");
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
@@ -861,7 +867,7 @@ export default function StockDetailPage() {
     setIsRefreshing(false);
   }
 
-  const companyName =
+  const companyName = String(
     readValue(marketData, [
       "company_name",
       "companyName",
@@ -870,7 +876,8 @@ export default function StockDetailPage() {
       "short_name",
       "shortName",
       "name",
-    ]) ?? ticker;
+    ]) ?? ticker
+  );
 
   const sector = readValue(marketData, ["sector", "industry"]);
 
@@ -2353,9 +2360,13 @@ export default function StockDetailPage() {
                   >
                     <div className="flex gap-4">
                       {item.thumbnail ? (
-                        <img
+                        <Image
                           src={item.thumbnail}
                           alt=""
+                          width={80}
+                          height={80}
+                          unoptimized
+                          loader={({ src }) => src}
                           className="h-20 w-20 rounded-xl object-cover"
                         />
                       ) : (

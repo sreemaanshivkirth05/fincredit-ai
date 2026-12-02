@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, Text
 
@@ -16,4 +17,4 @@ class ReportStatusEvent(Base):
     comment = Column(Text, nullable=True)
 
     changed_by = Column(String, nullable=False, default="analyst")
-    changed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    changed_at = Column(DateTime, default=utc_now, nullable=False)

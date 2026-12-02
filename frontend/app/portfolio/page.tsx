@@ -2,7 +2,7 @@
 
 import type React from "react";
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import {
   AlertTriangle,
@@ -205,10 +205,10 @@ export default function PortfolioPage() {
       try {
         const transactionData = await getPortfolioTransactions();
         setTransactions(transactionData.transactions ?? data.transactions ?? []);
-      } catch (transactionError) {
+      } catch {
         console.warn("Portfolio transaction history unavailable.");
       }
-    } catch (error) {
+    } catch {
       setPortfolioData(null);
       setTransactions([]);
       setApiError(
@@ -331,12 +331,10 @@ export default function PortfolioPage() {
   const transactionHistory =
     transactions.length > 0 ? transactions : portfolioData?.transactions ?? [];
 
-  const riskByHolding = useMemo(() => {
-    return activeHoldings.map((holding) => ({
-      ticker: holding.ticker,
-      score: holding.score,
-    }));
-  }, [activeHoldings]);
+  const riskByHolding = activeHoldings.map((holding) => ({
+    ticker: holding.ticker,
+    score: holding.score,
+  }));
 
   const totalValue = portfolioData?.totalValue ?? 0;
   const totalCost = portfolioData?.totalCost ?? 0;
@@ -423,7 +421,7 @@ export default function PortfolioPage() {
 
         <p className="max-w-3xl text-sm leading-6 text-slate-600">
           Use Refresh Prices to fetch the latest available market prices and
-          recalculate each holding's current value, portfolio weight, and
+          recalculate each holding&apos;s current value, portfolio weight, and
           unrealized P/L. This is still simulated paper trading only.
         </p>
 

@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 import yfinance as yf
 from fastapi import HTTPException
@@ -66,7 +67,7 @@ def update_holding_market_price(holding: Holding, snapshot: dict):
     holding.unrealized_pl_percent = unrealized_pl_percent
     holding.currency = snapshot.get("currency") or holding.currency or "USD"
     holding.exchange = snapshot.get("exchange") or holding.exchange
-    holding.updated_at = datetime.utcnow()
+    holding.updated_at = utc_now()
 
 
 def holding_to_dict(holding: Holding):
@@ -157,7 +158,7 @@ def recalculate_portfolio_weights(db: Session, user_id: int):
         holding.total_cost = total_cost
         holding.unrealized_pl = unrealized_pl
         holding.unrealized_pl_percent = unrealized_pl_percent
-        holding.updated_at = datetime.utcnow()
+        holding.updated_at = utc_now()
 
 
 def get_portfolio_status(db: Session, ticker: str, user_id: int):
@@ -207,7 +208,7 @@ def add_stock_to_portfolio(db: Session, request: PortfolioBuyRequest, user_id: i
         existing_holding.value = new_shares * request.price
         existing_holding.currency = request.currency or existing_holding.currency or "USD"
         existing_holding.exchange = request.exchange or existing_holding.exchange
-        existing_holding.updated_at = datetime.utcnow()
+        existing_holding.updated_at = utc_now()
 
         holding = existing_holding
     else:
@@ -229,8 +230,8 @@ def add_stock_to_portfolio(db: Session, request: PortfolioBuyRequest, user_id: i
             sentiment="Neutral",
             currency=request.currency or "USD",
             exchange=request.exchange,
-            created_at=datetime.utcnow(),
-            updated_at=datetime.utcnow(),
+            created_at=utc_now(),
+            updated_at=utc_now(),
         )
 
         db.add(holding)
@@ -247,7 +248,7 @@ def add_stock_to_portfolio(db: Session, request: PortfolioBuyRequest, user_id: i
         realized_pl_percent=None,
         currency=request.currency or "USD",
         exchange=request.exchange,
-        created_at=datetime.utcnow(),
+        created_at=utc_now(),
     )
 
     db.add(transaction)
@@ -312,7 +313,7 @@ def sell_stock_from_portfolio(
         realized_pl_percent=realized_pl_percent,
         currency=holding.currency or "USD",
         exchange=holding.exchange,
-        created_at=datetime.utcnow(),
+        created_at=utc_now(),
     )
 
     db.add(transaction)
@@ -333,7 +334,7 @@ def sell_stock_from_portfolio(
 
         holding.unrealized_pl = unrealized_pl
         holding.unrealized_pl_percent = unrealized_pl_percent
-        holding.updated_at = datetime.utcnow()
+        holding.updated_at = utc_now()
         response_holding = holding
 
     db.flush()

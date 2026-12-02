@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 import yfinance as yf
 from sqlalchemy import func
@@ -123,7 +124,7 @@ def add_stock_to_watchlist(db: Session, request: WatchlistAddRequest, user_id: i
         volume=request.volume,
         currency=request.currency or "USD",
         exchange=request.exchange,
-        added_at=datetime.utcnow(),
+        added_at=utc_now(),
     )
 
     db.add(new_company)

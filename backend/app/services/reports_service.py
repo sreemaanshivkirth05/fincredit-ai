@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -169,7 +170,7 @@ def generate_report_from_agent_run(
         else "Portfolio AI Risk Report"
     )
 
-    created_date = datetime.utcnow().strftime("%Y-%m-%d")
+    created_date = utc_now().strftime("%Y-%m-%d")
 
     report = Report(
         report_id=report_id,

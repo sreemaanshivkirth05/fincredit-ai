@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from sqlalchemy import BigInteger, Column, DateTime, Float, Integer, String
 
@@ -28,4 +29,4 @@ class WatchlistCompany(Base):
     currency = Column(String, nullable=True)
     exchange = Column(String, nullable=True)
 
-    added_at = Column(DateTime, nullable=True, default=datetime.utcnow)
+    added_at = Column(DateTime, nullable=True, default=utc_now)

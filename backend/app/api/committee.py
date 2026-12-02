@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 from uuid import uuid4
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
@@ -75,7 +76,7 @@ def cancel_run(run_id: str, db: Session = Depends(get_db), user: User = Depends(
     run = owned(db, user, run_id)
     # Conditional update avoids replacing a completed run during concurrent completion.
     db.query(CommitteeRun).filter(CommitteeRun.id == run.id, CommitteeRun.status.in_(["queued", "running"])).update(
-        {"status": "cancelled", "updated_at": datetime.utcnow()}, synchronize_session=False)
+        {"status": "cancelled", "updated_at": utc_now()}, synchronize_session=False)
     db.commit()
     db.refresh(run)
     return serialize(run)

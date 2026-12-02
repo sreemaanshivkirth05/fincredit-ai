@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from fastapi.security import HTTPAuthorizationCredentials
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -30,7 +30,7 @@ def get_optional_current_user(
         if user_id is None:
             return None
         user = db.query(User).filter(User.id == int(user_id)).first()
-    except (JWTError, TypeError, ValueError):
+    except (jwt.PyJWTError, TypeError, ValueError):
         return None
 
     if not user or not user.is_active:

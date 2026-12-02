@@ -24,7 +24,10 @@ export function TopBar() {
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => setUser(getStoredUser()), []);
+  useEffect(() => {
+    const storedUser = getStoredUser();
+    queueMicrotask(() => setUser(storedUser));
+  }, []);
   return (
     <header className="fc-topbar">
       <div className="fc-breadcrumb">

@@ -5,6 +5,7 @@ Stale runs fail explicitly instead of silently replaying model requests.
 import logging
 import time
 from datetime import datetime, timedelta
+from app.core.time import utc_now
 from app.db.database import SessionLocal
 from app.models.committee_run import CommitteeRun
 from app.services.committee_service import execute, Cancelled
@@ -14,14 +15,14 @@ log = logging.getLogger(__name__)
 
 def tick():
     with SessionLocal() as db:
-        db.query(CommitteeRun).filter(CommitteeRun.status == "running", CommitteeRun.updated_at < datetime.utcnow() - timedelta(minutes=15)).update(
+        db.query(CommitteeRun).filter(CommitteeRun.status == "running", CommitteeRun.updated_at < utc_now() - timedelta(minutes=15)).update(
             {"status": "failed", "result": {"error": "Worker interrupted or exceeded its time budget. Start a new review."}}, synchronize_session=False)
         db.commit()
         run = db.query(CommitteeRun).filter_by(status="queued").order_by(CommitteeRun.created_at).with_for_update(skip_locked=True).first()
         if not run:
             return False
         run.status = "running"
-        run.updated_at = datetime.utcnow()
+        run.updated_at = utc_now()
         db.commit()
         try:
             execute(db, run)

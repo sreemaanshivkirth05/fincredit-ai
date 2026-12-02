@@ -29,10 +29,14 @@ export default function CommitteePage() {
     try { setRuns(await getCommitteeRuns()); } catch { setError("Saved research could not load. Check your connection and try Refresh."); }
   }
   useEffect(() => {
-    setAdvanced(localStorage.getItem("fincredit_advanced") === "true");
-    void refresh();
-    const id = new URLSearchParams(window.location.search).get("run");
-    if (id) void load(id);
+    const savedAdvanced = localStorage.getItem("fincredit_advanced") === "true";
+    const preferenceTimer = window.setTimeout(() => {
+      setAdvanced(savedAdvanced);
+      void refresh();
+      const id = new URLSearchParams(window.location.search).get("run");
+      if (id) void load(id);
+    }, 0);
+    return () => window.clearTimeout(preferenceTimer);
   }, []);
   useEffect(() => {
     if (!active(run)) return;
@@ -43,7 +47,7 @@ export default function CommitteePage() {
       catch { if (!stopped) setError("Live updates paused. Your run remains saved; reopen it to reconnect."); }
     }, 3000);
     return () => { stopped = true; clearInterval(timer); };
-  }, [run?.id, run?.status]);
+  }, [run]);
   async function start(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try { const data = await createCommitteeRun(question.trim(), ticker.trim().toUpperCase()); ++selection.current; setRun(data); setTab("Brief"); window.history.replaceState(null, "", `?run=${data.id}`); await refresh(); }

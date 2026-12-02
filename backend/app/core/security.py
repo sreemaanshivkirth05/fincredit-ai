@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta
+from app.core.time import utc_now
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+import jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
@@ -26,7 +27,7 @@ def get_password_hash(password: str) -> str:
 
 
 def create_access_token(data: dict) -> str:
-    expires_at = datetime.utcnow() + timedelta(
+    expires_at = utc_now() + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
     payload = data.copy()
@@ -56,7 +57,7 @@ def get_current_user(
             algorithms=[settings.JWT_ALGORITHM],
         )
         user_id = payload.get("sub")
-    except (JWTError, ValueError):
+    except (jwt.PyJWTError, ValueError):
         user_id = None
 
     if user_id is None:
