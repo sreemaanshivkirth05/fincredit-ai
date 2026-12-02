@@ -46,7 +46,7 @@ export function AuthGuard({
     }
 
     verifySession();
-  }, [pathname, router]);
+  }, [pathname, requiredRole, router]);
 
   if (checking) {
     return (

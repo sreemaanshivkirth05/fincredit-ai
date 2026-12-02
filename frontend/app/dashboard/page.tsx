@@ -69,8 +69,12 @@ export default function DashboardPage() {
     setLoading(false);
   }
   useEffect(() => {
-    setName(getStoredUser()?.fullName?.split(" ")[0] || "");
-    void load();
+    const storedName = getStoredUser()?.fullName?.split(" ")[0] || "";
+    const nameTimer = window.setTimeout(() => {
+      setName(storedName);
+      void load();
+    }, 0);
+    return () => window.clearTimeout(nameTimer);
   }, []);
   async function reset() {
     if (

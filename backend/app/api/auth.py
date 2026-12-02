@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
@@ -72,8 +73,8 @@ def register_user(request: RegisterRequest, db: Session = Depends(get_db)):
         hashed_password=get_password_hash(request.password),
         role="user",
         is_active=True,
-        created_at=datetime.utcnow(),
-        updated_at=datetime.utcnow(),
+        created_at=utc_now(),
+        updated_at=utc_now(),
     )
 
     db.add(user)

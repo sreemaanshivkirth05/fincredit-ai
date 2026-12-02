@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, JSON, String, Text
 
@@ -21,4 +22,4 @@ class ReportDocument(Base):
     evidence = Column(JSON, nullable=False)
     suggested_actions = Column(JSON, nullable=False)
 
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utc_now, nullable=False)

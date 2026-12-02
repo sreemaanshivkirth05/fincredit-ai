@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from sqlalchemy import BigInteger, Column, DateTime, Integer, String
 
@@ -24,4 +25,4 @@ class SecFundamental(Base):
     filed = Column(String, nullable=True)
     source = Column(String, nullable=False, default="SEC Company Facts API")
 
-    fetched_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    fetched_at = Column(DateTime, default=utc_now, nullable=False)

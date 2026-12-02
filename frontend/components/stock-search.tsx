@@ -56,13 +56,8 @@ export function StockSearch() {
     let ignore = false;
 
     if (cleanedQuery.length < 2) {
-      setResults([]);
-      setIsSearching(false);
-      setSearchUnavailable(false);
       return;
     }
-
-    setIsSearching(true);
 
     const timer = window.setTimeout(async () => {
       try {
@@ -149,8 +144,12 @@ export function StockSearch() {
             value={query}
             onBlur={() => window.setTimeout(() => setHasFocus(false), 150)}
             onChange={(event) => {
-              setQuery(event.target.value);
+              const nextQuery = event.target.value;
+              setQuery(nextQuery);
               setError("");
+              setResults([]);
+              setSearchUnavailable(false);
+              setIsSearching(nextQuery.trim().length >= 2);
             }}
             onFocus={() => setHasFocus(true)}
             placeholder="Search ticker or company, e.g. Apple, Amazon, Tesla..."

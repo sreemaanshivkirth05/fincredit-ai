@@ -51,7 +51,8 @@ export function AppSidebar() {
   const [open, setOpen] = useState(false);
   const [admin, setAdmin] = useState(false);
   useEffect(() => {
-    setAdmin(getStoredUser()?.role === "admin");
+    const storedAdmin = getStoredUser()?.role === "admin";
+    queueMicrotask(() => setAdmin(storedAdmin));
   }, []);
   useEffect(() => {
     function close(e: KeyboardEvent) {

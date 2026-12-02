@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, BigInteger
 
@@ -20,4 +21,4 @@ class MarketSnapshot(Base):
     market_cap = Column(BigInteger, nullable=True)
     currency = Column(String, nullable=True)
     exchange = Column(String, nullable=True)
-    fetched_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    fetched_at = Column(DateTime, default=utc_now, nullable=False)

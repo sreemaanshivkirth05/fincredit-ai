@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from app.core.time import utc_now
 
 from sqlalchemy.orm import Session
 
@@ -166,7 +167,7 @@ DEMO_WATCHLIST = [
 
 
 def reset_demo_data(db: Session, user_id: int):
-    now = datetime.utcnow()
+    now = utc_now()
 
     db.query(PortfolioTransaction).filter(
         PortfolioTransaction.user_id == user_id

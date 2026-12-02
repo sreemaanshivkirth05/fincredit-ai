@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.core.time import utc_now
 from typing import Any
 
 import yfinance as yf
@@ -513,7 +514,7 @@ def build_bull_bear_base(
 
 def get_stock_intelligence(db: Session, ticker: str, current_user: User | None = None):
     ticker_upper = normalize_ticker(ticker)
-    generated_at = datetime.utcnow()
+    generated_at = utc_now()
     source_errors = []
 
     try:

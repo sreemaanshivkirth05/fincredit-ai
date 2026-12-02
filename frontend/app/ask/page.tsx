@@ -13,7 +13,6 @@ import {
   Loader2,
   MessageSquareText,
   Newspaper,
-  PieChart,
   ShieldCheck,
   Sparkles,
   Star,
@@ -122,7 +121,7 @@ function AskPageContent() {
   const searchParams = useSearchParams();
   const prefilledQuestion = searchParams.get("question") ?? "";
 
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(prefilledQuestion);
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingStageIndex, setLoadingStageIndex] = useState(0);
@@ -131,16 +130,7 @@ function AskPageContent() {
   const [reportMessage, setReportMessage] = useState("");
 
   useEffect(() => {
-    if (prefilledQuestion) {
-      setQuestion(prefilledQuestion);
-    }
-  }, [prefilledQuestion]);
-
-  useEffect(() => {
-    if (!loading) {
-      setLoadingStageIndex(0);
-      return;
-    }
+    if (!loading) return;
 
     const intervalId = window.setInterval(() => {
       setLoadingStageIndex((currentIndex) =>
@@ -158,6 +148,7 @@ function AskPageContent() {
     }
 
     try {
+      setLoadingStageIndex(0);
       setLoading(true);
       setApiError("");
       setReportMessage("");

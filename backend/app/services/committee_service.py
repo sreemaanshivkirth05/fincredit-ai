@@ -4,6 +4,7 @@ No browsing, shell, trading tools, or recursive delegation is exposed to the mod
 import json
 import re
 from datetime import datetime
+from app.core.time import utc_now
 from app.agents import fincredit_graph as graph
 from app.agents.research_agents import research_planner_agent, stress_test_agent, skeptical_reviewer_agent, review_numeric_claims
 from app.services.model_provider import generate_model_answer, ModelUnavailable
@@ -20,8 +21,8 @@ def checkpoint(db, run, role, detail):
     db.refresh(run)
     if run.status != "running":
         raise Cancelled()
-    run.events = [*run.events, {"role": role, "detail": detail, "at": datetime.utcnow().isoformat() + "Z"}]
-    run.updated_at = datetime.utcnow()
+    run.events = [*run.events, {"role": role, "detail": detail, "at": utc_now().isoformat() + "Z"}]
+    run.updated_at = utc_now()
     db.commit()
 
 
@@ -38,7 +39,7 @@ def execute(db, run):
     for node in (graph.portfolio_analytics_agent, research_planner_agent, stress_test_agent, skeptical_reviewer_agent):
         state = node(state)
     evidence = [{"id": f"E{i+1}", "source": item["source"], "claim": item["claim"]} for i, item in enumerate(state["evidence"])]
-    snapshot = {"capturedAt": datetime.utcnow().isoformat() + "Z", "evidence": evidence,
+    snapshot = {"capturedAt": utc_now().isoformat() + "Z", "evidence": evidence,
                 "market": state["market_context"], "fundamentals": state["sec_context"],
                 "holdings": state["portfolio_context"], "analytics": state["portfolio_analytics"],
                 "research": state["research_details"], "freshness": "Stored snapshots; capture time is not source freshness. Inspect fetchedAt and filing dates. No news refresh in this workflow."}
@@ -87,5 +88,5 @@ def execute(db, run):
     # Final conditional write respects cancellation after the last checkpoint.
     db.query(CommitteeRun).filter_by(id=run.id, status="running").update(
         {"result": result, "status": "completed" if all(p["status"] == "generated" for p in perspectives) else "partial",
-         "updated_at": datetime.utcnow()}, synchronize_session=False)
+         "updated_at": utc_now()}, synchronize_session=False)
     db.commit()

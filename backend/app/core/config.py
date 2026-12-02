@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     CORS_ALLOWED_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
     # Local fallback keeps the demo easy to run. Production must override this value.
     JWT_SECRET_KEY: str = "fincredit-local-dev-secret-change-before-production"
-    JWT_ALGORITHM: str = "HS256"
+    JWT_ALGORITHM: Literal["HS256"] = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     DEMO_USER_EMAIL: str = "demo@fincredit.ai"
     DEMO_USER_PASSWORD: str = "DemoPass123!"

@@ -222,7 +222,7 @@ export default function WatchlistPage() {
 
       const data = await getWatchlistData();
       setWatchlistData(data);
-    } catch (error) {
+    } catch {
       setApiError("Backend watchlist API is not connected.");
     } finally {
       setLoading(false);

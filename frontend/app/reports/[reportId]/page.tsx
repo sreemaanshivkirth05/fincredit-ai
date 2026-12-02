@@ -20,7 +20,6 @@ import {
   Loader2,
   MessageSquareText,
   ShieldCheck,
-  Sparkles,
   Target,
   XCircle,
 } from "lucide-react";
