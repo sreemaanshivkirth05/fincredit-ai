@@ -3,9 +3,8 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Sparkles, UserPlus } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { ArrowRight, ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AuthStage } from "@/components/auth-stage";
 import { registerUser } from "@/lib/api";
 
 export default function RegisterPage() {
@@ -14,107 +13,35 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
   async function handleRegister(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
+    if (password !== confirmPassword) { setError("Passwords do not match."); return; }
     try {
       setLoading(true);
       setError("");
       await registerUser({ email, password, fullName });
       router.replace("/dashboard");
-    } catch (registerError) {
-      console.error(registerError);
-      setError("Could not create account. Try another email.");
+    } catch {
+      setError("We couldn't create your account. Check your details or try another email.");
     } finally {
       setLoading(false);
     }
   }
-
-  return (
-    <main className="min-h-screen bg-[#f4f3ee] px-5 py-8 text-slate-950">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-xl items-center">
-        <section className="w-full rounded-xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#245544] text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="font-semibold">FinCredit AI</span>
-          </Link>
-
-          <h1 className="mt-10 text-3xl font-semibold tracking-tight">
-            Create your FinCredit account
-          </h1>
-          <p className="mt-3 text-sm leading-7 text-slate-600">
-            Your simulated portfolio, watchlist, transaction history, and AI
-            evidence trail stay separate from other users.
-          </p>
-
-          <form onSubmit={handleRegister} className="mt-8 space-y-4">
-            <input
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              data-testid="register-full-name" aria-label="Full name" autoComplete="name" required
-              placeholder="Full name"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
-            />
-            <input
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              data-testid="register-email" aria-label="Email" autoComplete="email" required
-              type="email"
-              placeholder="Email"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
-            />
-            <input
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              data-testid="register-password" aria-label="Password" autoComplete="new-password" required
-              type="password"
-              placeholder="Password"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
-            />
-            <input
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              data-testid="register-confirm-password" aria-label="Confirm password" autoComplete="new-password" required
-              type="password"
-              placeholder="Confirm password"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
-            />
-
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-            <Button
-              type="submit"
-              disabled={loading}
-              data-testid="register-submit"
-              className="w-full bg-[#245544] text-white hover:bg-slate-800"
-            >
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <UserPlus className="mr-2 h-4 w-4" />
-              )}
-              Create Account
-            </Button>
-          </form>
-
-          <p className="mt-6 text-sm text-slate-600">
-            Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-emerald-700">
-              Login
-            </Link>
-          </p>
-        </section>
-      </div>
-    </main>
-  );
+  return <AuthStage kind="register">
+    <div className="fc-auth-step">01 <span /> BEGIN HERE</div>
+    <h2>Make space for <em>clarity.</em></h2>
+    <p className="fc-auth-subtitle">Your research space starts with a few details.</p>
+    <form onSubmit={handleRegister} className="fc-auth-form">
+      <div className="fc-field"><input id="register-name" data-testid="register-full-name" value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" placeholder=" " required /><label htmlFor="register-name">Full name</label></div>
+      <div className="fc-field"><input id="register-email" data-testid="register-email" value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" placeholder=" " required /><label htmlFor="register-email">Email address</label></div>
+      <div className="fc-field"><input id="register-password" data-testid="register-password" value={password} onChange={e => setPassword(e.target.value)} type={visible ? "text" : "password"} autoComplete="new-password" placeholder=" " required /><label htmlFor="register-password">Create password</label><button type="button" className="fc-password-toggle" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+      <div className="fc-field"><input id="register-confirm" data-testid="register-confirm-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} type={visible ? "text" : "password"} autoComplete="new-password" placeholder=" " required /><label htmlFor="register-confirm">Confirm password</label></div>
+      {error && <p role="alert" className="fc-auth-error">{error}</p>}
+      <button type="submit" data-testid="register-submit" className="fc-auth-submit" disabled={loading}>{loading ? <Loader2 size={18} className="animate-spin" /> : <>Create your workspace <ArrowRight size={19} /></>}</button>
+    </form>
+    <p className="fc-auth-switch">Already have an account? <Link href="/login">Sign in <ArrowUpRight size={15} /></Link></p>
+  </AuthStage>;
 }
