@@ -20,4 +20,5 @@ class StockNewsResponse(BaseModel):
     count: int
     news: list[StockNewsItemResponse]
     source: str
+    available: bool = True
     message: str

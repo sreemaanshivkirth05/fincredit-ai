@@ -483,7 +483,9 @@ export async function getStockIntelligence(ticker: string) {
 }
 
 export async function askFinCredit(question: string) {
-  return fetchJson(`${API_BASE_URL}/api/ask`, {
+  // Codespaces uses a same-origin proxy; its standard rewrite closes slow model requests.
+  const url = API_BASE_URL ? `${API_BASE_URL}/api/ask` : "/research-request";
+  return fetchJson(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

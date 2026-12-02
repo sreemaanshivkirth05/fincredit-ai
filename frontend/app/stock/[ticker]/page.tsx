@@ -985,6 +985,7 @@ export default function StockDetailPage() {
   const newsItems = useMemo(() => {
     return normalizeNews(newsData);
   }, [newsData]);
+  const newsUnavailable = readValue(newsData, ["available"]) === false;
 
   const xAxisTicks = useMemo(() => {
     return buildXAxisTicks(chartData, selectedRange);
@@ -2437,11 +2438,13 @@ export default function StockDetailPage() {
                 <Newspaper className="mx-auto h-8 w-8 text-slate-500" />
 
                 <h2 className="mt-4 text-lg font-semibold text-[#202c29]">
-                  No recent news found
+                  {newsUnavailable ? "News feed temporarily unavailable" : "No recent news found"}
                 </h2>
 
                 <p className="mt-2 text-sm text-slate-600">
-                  yfinance did not return news for {ticker}. Try refreshing or search another stock.
+                  {newsUnavailable
+                    ? "Yahoo Finance could not provide news right now. Price, fundamentals, and other available research remain usable. Try refreshing later."
+                    : `yfinance did not return news for ${ticker}. Try refreshing or search another stock.`}
                 </p>
               </div>
             )}
