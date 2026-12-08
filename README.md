@@ -1,33 +1,39 @@
+<div align="center">
+
 # FinCredit AI
 
-AI-powered stock research and paper-trading platform with user-specific portfolios, evidence-backed AI answers, and admin analytics.
+**Financial research · Portfolio intelligence · Applied AI**
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-336791)
-![LangGraph](https://img.shields.io/badge/LangGraph-AI-1f6feb)
-![Playwright](https://img.shields.io/badge/Playwright-E2E-45ba4b)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ed)
-![JWT Auth](https://img.shields.io/badge/JWT-auth-6f42c1)
+A full-stack stock research and paper-trading workspace with evidence-backed AI answers.
 
-FinCredit AI is a full-stack, beginner-focused stock research and paper-trading MVP. It combines market data, SEC fundamentals, news, simulated portfolios, watchlists, transaction history, and portfolio-aware AI answers so users can practice research workflows without risking real money.
+`Next.js 16` · `FastAPI` · `PostgreSQL` · `LangGraph` · `Docker`
 
-The public landing page lives at `/`; the protected app workspace starts at `/dashboard`.
+[Features](#features) · [Architecture](#architecture) · [Local setup](#local-setup) · [Testing](#testing)
+
+</div>
+
+![FinCredit AI landing page](docs/screenshots/landing.png)
 
 ## Product Screenshots
 
-Run the screenshot script after starting the app locally:
+<table>
+<tr><td width="50%"><b>Stock research</b><br><img src="docs/screenshots/stock-research.png" alt="Stock research"></td><td width="50%"><b>Portfolio</b><br><img src="docs/screenshots/portfolio.png" alt="Portfolio"></td></tr>
+<tr><td><b>Ask AI</b><br><img src="docs/screenshots/ask-ai.png" alt="Ask AI"></td><td><b>Admin analytics</b><br><img src="docs/screenshots/admin.png" alt="Admin dashboard"></td></tr>
+</table>
 
-```powershell
-cd C:\Users\shivk\fincredit-ai\frontend
-npm run screenshots
-```
+## Platform at a glance
 
-![Landing Page](docs/screenshots/landing.png)
-![Stock Research](docs/screenshots/stock-research.png)
-![Portfolio](docs/screenshots/portfolio.png)
-![Ask AI](docs/screenshots/ask-ai.png)
-![Admin Dashboard](docs/screenshots/admin.png)
+| Module | Capability |
+| --- | --- |
+| Market research | Market data, SEC fundamentals, news and ticker search |
+| Paper trading | Simulated transactions, holdings, cost basis and P/L |
+| Portfolio intelligence | Market and sector shock scenarios, concentration and position impact |
+| AI research | Portfolio-aware answers, evidence and deterministic fallback |
+| Governance | User isolation, audit history and read-only admin analytics |
+
+The public landing page is at `/`; the authenticated workspace starts at `/dashboard`. All trading is simulated.
+
+To regenerate screenshots, start the app locally and run `npm run screenshots` from the frontend directory.
 
 ## Why This Project Matters
 
